@@ -58,9 +58,9 @@ export default async function Home() {
             {/* <p className="hero-name hero-in" style={{ ["--i" as string]: 2 }}>
               Dr. O’Brien Zakumi Obed <span>Lecturer, Bingham University</span>
             </p> */}
-            <p className="hero-lead hero-in" style={{ ["--i" as string]: 3 }}>
+            {/* <p className="hero-lead hero-in" style={{ ["--i" as string]: 3 }}>
               Turning <Typewriter words={WASTE} /> into chemistry for a sustainable future.
-            </p>
+            </p> */}
             <div className="hero-cta hero-in" style={{ ["--i" as string]: 4 }}>
               <a className="btn magnetic" href="#publications">Explore publications <span aria-hidden="true">→</span></a>
               <a className="btn ghost magnetic" href="#about">About me</a>
@@ -70,7 +70,7 @@ export default async function Home() {
             <Molecule3D />
           </div>
         </div>
-        <a href="#about" className="scroll-cue" aria-label="Scroll to about"><span /></a>
+        {/* <a href="#about" className="scroll-cue" aria-label="Scroll to about"><span /></a> */}
       </section>
 
       <main>
