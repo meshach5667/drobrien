@@ -606,21 +606,38 @@ section:not(.hero) { max-width: 1200px; margin: auto; padding: 110px 24px; }
   padding: 10px 0 24px;
 }
 .carousel-track::-webkit-scrollbar { display: none; }
-.digest-card {
+.digest-flip {
   scroll-snap-align: start;
+  perspective: 1600px;
+  min-height: 400px;
+  transition: translate 0.45s var(--ease);
+  animation: cardIn 0.7s var(--ease) both;
+  animation-delay: calc(min(var(--n, 0), 4) * 70ms);
+}
+.digest-flip:hover { translate: 0 -6px; }
+.digest-inner {
+  display: grid;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.8s var(--ease);
+}
+.digest-flip.flipped .digest-inner { transform: rotateY(180deg); }
+.digest-card {
+  grid-area: 1 / 1;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  min-height: 290px;
+  min-height: 0;
   padding: 26px;
   border-radius: var(--radius);
   background: var(--surface);
   border: 1px solid var(--line);
   box-shadow: var(--shadow);
-  transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease), border-color 0.45s;
-  animation: cardIn 0.7s var(--ease) both;
-  animation-delay: calc(min(var(--n, 0), 4) * 70ms);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: box-shadow 0.45s var(--ease), border-color 0.45s;
 }
+.digest-back { transform: rotateY(180deg); }
 .digest-card::after {
   content: "";
   position: absolute;
@@ -632,14 +649,36 @@ section:not(.hero) { max-width: 1200px; margin: auto; padding: 110px 24px; }
   transform-origin: left;
   transition: transform 0.6s var(--ease);
 }
-.digest-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); border-color: rgb(44 197 201 / 0.45); }
-.digest-card:hover::after { transform: scaleX(1); }
+.digest-back::after { transform: scaleX(1); }
+.digest-flip:hover .digest-card { box-shadow: var(--shadow-lg); border-color: rgb(44 197 201 / 0.45); }
+.digest-flip:hover .digest-card::after { transform: scaleX(1); }
+.digest-full { flex: 1; min-height: 0; max-height: 300px; overflow-y: auto; padding-right: 6px; scrollbar-width: thin; }
+.digest-full:focus-visible { outline: 2px solid var(--teal-500); outline-offset: 4px; border-radius: 6px; }
+.digest-back h3 { -webkit-line-clamp: 2; }
+.digest-card .digest-full p { display: block; -webkit-line-clamp: unset; overflow: visible; white-space: pre-line; }
+.digest-back-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--line); }
+.flip-btn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 650;
+  color: var(--ocean-700);
+  cursor: pointer;
+}
+.flip-btn span { display: inline-block; transition: transform 0.45s var(--ease); }
+.flip-btn:hover span { transform: rotate(180deg); }
+.flip-btn.ghost { color: var(--muted); font-size: 14px; }
 .digest-meta { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
 .digest-meta time { white-space: nowrap; font-weight: 600; color: var(--teal-500); }
 .digest-meta time::after { content: ""; display: inline-block; width: 18px; height: 1px; margin-left: 10px; vertical-align: middle; background: var(--line); }
 .digest-topic { font-size: 12px; font-weight: 650; letter-spacing: 0.02em; color: var(--ocean-700); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .digest-card h3 { margin: 4px 0 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.digest-card p { flex: 1; margin: 0; color: var(--muted); font-size: 15px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.digest-card p { flex: 1; margin: 0; color: var(--muted); font-size: 15px; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
 .arrow-link { font-weight: 650; text-decoration: none; display: inline-flex; gap: 6px; }
 .arrow-link span { transition: transform 0.3s var(--ease); }
 .arrow-link:hover span { transform: translateX(5px); }

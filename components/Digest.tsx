@@ -20,6 +20,7 @@ export default function Digest({ items }: { items: DigestPost[] }) {
   const [cycle, setCycle] = useState(0);
   const [hover, setHover] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [flipped, setFlipped] = useState<Set<string>>(new Set());
   const track = useRef<HTMLDivElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
 
@@ -75,7 +76,21 @@ export default function Digest({ items }: { items: DigestPost[] }) {
     return () => io.disconnect();
   }, []);
 
-  const paused = hover || !visible || pages <= 1;
+  // Flip a card, then hand keyboard focus to the button on the face now showing.
+  const flip = (id: string, from: HTMLElement) => {
+    setFlipped((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+    const card = from.closest(".digest-flip");
+    requestAnimationFrame(() => {
+      const target = card?.querySelector<HTMLElement>(".digest-face:not([inert]) .flip-btn, .digest-face:not([inert]) a");
+      target?.focus({ preventScroll: true });
+    });
+  };
+
+  const paused = flipped.size > 0 || hover || !visible || pages <= 1;
   const timer = (
     <span
       key={`${cycle}-${page}`}
@@ -106,25 +121,49 @@ export default function Digest({ items }: { items: DigestPost[] }) {
         <>
           <div className="carousel" role="region" aria-roledescription="carousel" aria-label="Research digest readings">
             <div className="carousel-track" ref={track}>
-              {shown.map((p, i) => (
-                <article
-                  className="digest-card spot"
-                  key={p._id}
-                  aria-roledescription="slide"
-                  aria-label={`${i + 1} of ${shown.length}`}
-                  style={{ ["--n" as string]: i }}
-                >
-                  <div className="digest-meta">
-                    <time dateTime={p.date}>{fmt(p.date)}</time>
-                  </div>
-                  <span className="digest-topic">{p.topic}</span>
-                  <h3>{p.title}</h3>
-                  <p>{p.notes}</p>
-                  <a href={p.url} target="_blank" rel="noopener noreferrer" className="arrow-link">
-                    Read original paper <span aria-hidden="true">→</span>
-                  </a>
-                </article>
-              ))}
+              {shown.map((p, i) => {
+                const isFlipped = flipped.has(p._id);
+                return (
+                  <article
+                    className={isFlipped ? "digest-flip flipped" : "digest-flip"}
+                    key={p._id}
+                    aria-roledescription="slide"
+                    aria-label={`${i + 1} of ${shown.length}`}
+                    style={{ ["--n" as string]: i }}
+                  >
+                    <div className="digest-inner">
+                      <div className="digest-card digest-face spot" inert={isFlipped}>
+                        <div className="digest-meta">
+                          <time dateTime={p.date}>{fmt(p.date)}</time>
+                        </div>
+                        <span className="digest-topic">{p.topic}</span>
+                        <h3>{p.title}</h3>
+                        <p>{p.notes}</p>
+                        <button type="button" className="flip-btn" onClick={(e) => flip(p._id, e.currentTarget)}>
+                          Read full note <span aria-hidden="true">↻</span>
+                        </button>
+                      </div>
+                      <div className="digest-card digest-face digest-back spot" inert={!isFlipped}>
+                        <div className="digest-meta">
+                          <span className="digest-topic">{p.topic}</span>
+                        </div>
+                        <h3>{p.title}</h3>
+                        <div className="digest-full" tabIndex={0}>
+                          <p>{p.notes}</p>
+                        </div>
+                        <div className="digest-back-actions">
+                          <a href={p.url} target="_blank" rel="noopener noreferrer" className="arrow-link">
+                            Read original paper <span aria-hidden="true">→</span>
+                          </a>
+                          <button type="button" className="flip-btn ghost" onClick={(e) => flip(p._id, e.currentTarget)} aria-label="Flip back">
+                            <span aria-hidden="true">↺</span> Back
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </div>
 
