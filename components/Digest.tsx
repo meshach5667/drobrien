@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { DigestPost } from "@/lib/db";
 
 const SLIDE_MS = 6500;
@@ -77,18 +77,38 @@ export default function Digest({ items }: { items: DigestPost[] }) {
   }, []);
 
   // Flip a card, then hand keyboard focus to the button on the face now showing.
-  const flip = (id: string, from: HTMLElement) => {
+  const setFlip = (id: string, on: boolean) =>
     setFlipped((prev) => {
+      if (prev.has(id) === on) return prev;
       const next = new Set(prev);
-      if (!next.delete(id)) next.add(id);
+      if (on) next.add(id);
+      else next.delete(id);
       return next;
     });
+
+  const flip = (id: string, from: HTMLElement) => {
+    setFlip(id, !flipped.has(id));
     const card = from.closest(".digest-flip");
     requestAnimationFrame(() => {
       const target = card?.querySelector<HTMLElement>(".digest-face:not([inert]) .flip-btn, .digest-face:not([inert]) a");
       target?.focus({ preventScroll: true });
     });
   };
+
+  // Desktop: flip on hover (after a short intent delay so a passing cursor doesn't spin every card).
+  const hoverTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const canHover = (e: ReactPointerEvent) => e.pointerType === "mouse" && matchMedia("(hover: hover)").matches;
+  const onCardEnter = (id: string) => (e: ReactPointerEvent) => {
+    if (!canHover(e)) return;
+    clearTimeout(hoverTimer.current);
+    hoverTimer.current = setTimeout(() => setFlip(id, true), 140);
+  };
+  const onCardLeave = (id: string) => (e: ReactPointerEvent) => {
+    if (!canHover(e)) return;
+    clearTimeout(hoverTimer.current);
+    setFlip(id, false);
+  };
+  useEffect(() => () => clearTimeout(hoverTimer.current), []);
 
   const paused = flipped.size > 0 || hover || !visible || pages <= 1;
   const timer = (
@@ -130,6 +150,8 @@ export default function Digest({ items }: { items: DigestPost[] }) {
                     aria-roledescription="slide"
                     aria-label={`${i + 1} of ${shown.length}`}
                     style={{ ["--n" as string]: i }}
+                    onPointerEnter={onCardEnter(p._id)}
+                    onPointerLeave={onCardLeave(p._id)}
                   >
                     <div className="digest-inner">
                       <div className="digest-card digest-face spot" inert={isFlipped}>

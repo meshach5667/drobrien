@@ -135,10 +135,12 @@ export default async function Home() {
         </section>
 
         <section id="research">
-          <div data-reveal>
-            <span className="kicker">Research</span>
-            <h2>Research interests</h2>
-            <p className="muted intro">
+          <div className="section-head" data-reveal>
+            <div>
+              <span className="kicker">Research</span>
+              <h2>Research interests</h2>
+            </div>
+            <p className="muted">
               How natural resources, biomass and waste-derived materials can answer today’s environmental challenges,
               with an emphasis on resource efficiency and responsible chemical processes.
             </p>
@@ -160,18 +162,22 @@ export default async function Home() {
         </section>
 
         <section id="publications">
-          <div data-reveal>
-            <span className="kicker">Scholarship</span>
-            <h2>Publications</h2>
+          <div className="section-head" data-reveal>
+            <div>
+              <span className="kicker">Scholarship</span>
+              <h2>Publications</h2>
+            </div>
             <p className="muted">Published journal articles and conference proceedings.</p>
           </div>
           <Publications items={publications} />
         </section>
 
         <section id="digest">
-          <div data-reveal>
-            <span className="kicker">Student learning hub</span>
-            <h2>Research digest</h2>
+          <div className="section-head" data-reveal>
+            <div>
+              <span className="kicker">Student learning hub</span>
+              <h2>Research digest</h2>
+            </div>
             <p className="muted">
               A reading space for students and early-career researchers: research papers, practical insights and
               questions for further exploration.
